@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Desi Dera — Non-Veg QR Menu Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@500;700;800&family=Noto+Sans+Devanagari:wght@800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --board-bg: #CFA748;
+      --board-light: #DBB65C;
+      --board-dark: #BA9033;
+      --ink: #181410;
+      --ink-soft: #3B3022;
+      --banner-text: #E9CA76;
+      --nonveg: #991B1B;
+      --card-note: #EAD087;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Barlow', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #14110E;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Signboard container */
+    .board {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 240, 190, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 75%, rgba(120, 82, 18, 0.16), transparent 50%),
+        linear-gradient(175deg, var(--board-light) 0%, var(--board-bg) 48%, var(--board-dark) 100%);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Top demo notice */
+    .demo-banner {
+      background: var(--ink);
+      color: var(--banner-text);
+      padding: 8px 16px;
+      font-size: 12.5px;
+      text-align: center;
+      letter-spacing: 0.2px;
+      border-bottom: 1px solid rgba(233, 202, 118, 0.25);
+    }
+    .demo-banner strong { color: #fff; }
+
+    /* Board Header — Phone-first centered stack, Desktop split */
+    .board-header {
+      padding: 16px 16px 14px;
+      border-bottom: 3.5px solid var(--ink);
+    }
+
+    .brand-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .crest {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .crest svg {
+      width: 142px;
+      height: auto;
+      display: block;
+    }
+
+    .header-right {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hindi-tagline {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-weight: 800;
+      font-size: clamp(18px, 4.8vw, 26px);
+      line-height: 1.25;
+      color: var(--ink);
+      margin: 0;
+    }
+    .hindi-tagline span {
+      display: inline;
+    }
+    .hindi-tagline span::after {
+      content: " • ";
+      opacity: 0.6;
+    }
+
+    .menu-title-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .board-header {
+        padding: 18px 22px 14px;
+      }
+      .brand-row {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        gap: 16px;
+      }
+      .crest { min-width: 155px; }
+      .crest svg { width: 154px; }
+      .header-right {
+        flex: 1;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .hindi-tagline span {
+        display: block;
+        padding-right: 12px;
+      }
+      .hindi-tagline span::after { content: none; }
+      .menu-title-wrap {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+      }
+    }
+
+    .nonveg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 2px solid var(--ink);
+      background: rgba(24, 20, 16, 0.08);
+      padding: 4px 10px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 12.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .nv-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border: 1.8px solid var(--nonveg);
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.55);
+      flex-shrink: 0;
+    }
+    .nv-icon::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-bottom: 7px solid var(--nonveg);
+    }
+
+    .main-title {
+      font-family: 'Oswald', 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: clamp(34px, 6vw, 48px);
+      line-height: 1;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    /* Sticky Phone Search + Quick Category Bar */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(24, 20, 16, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2.5px solid var(--ink);
+    }
+
+    .search-wrap {
+      padding: 8px 14px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: rgba(233, 202, 118, 0.7);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 34px;
+      border-radius: 6px;
+      border: 1px solid rgba(233, 202, 118, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFF4CE;
+      font-family: 'Barlow', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input::placeholder {
+      color: rgba(233, 202, 118, 0.58);
+    }
+    .search-input:focus {
+      border-color: var(--banner-text);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--banner-text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.is-visible { display: flex; }
+
+    .quick-nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 6px 14px 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .quick-nav::-webkit-scrollbar { display: none; }
+    .quick-nav a {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      text-decoration: none;
+      color: var(--banner-text);
+      border: 1px solid rgba(233, 202, 118, 0.38);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .quick-nav a.is-active,
+    .quick-nav a:hover,
+    .quick-nav a:focus-visible {
+      background: var(--banner-text);
+      color: var(--ink);
+      border-color: var(--banner-text);
+    }
+
+    .no-results {
+      display: none;
+      margin: 22px 16px;
+      padding: 18px 14px;
+      text-align: center;
+      border: 2px dashed var(--ink);
+      background: rgba(24, 20, 16, 0.08);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .no-results.is-visible { display: block; }
+
+    /* 2-Column Board Grid on Desktop/Tablet, 1-Column on Mobile */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .col {
+      padding: 14px 14px 6px;
+    }
+
+    @media (min-width: 760px) {
+      .columns {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-left {
+        border-right: 3.5px solid var(--ink);
+        padding: 18px 24px 16px 22px;
+      }
+      .col-right {
+        padding: 18px 22px 16px 24px;
+      }
+      .board-header {
+        padding: 20px 26px 16px;
+      }
+    }
+
+    /* Section & Category Headings matching the dark signboard strips */
+    .section-block {
+      margin-bottom: 24px;
+      scroll-margin-top: 104px;
+    }
+    .section-block.is-hidden {
+      display: none;
+    }
+
+    .banner-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .banner-box {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--banner-text);
+      font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: clamp(16px, 4.6vw, 21px);
+      line-height: 1.1;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+    }
+
+    .banner-box.sub {
+      font-size: clamp(15px, 4.2vw, 19px);
+      padding: 4px 12px;
+      letter-spacing: 1.8px;
+    }
+
+    .cat-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .price-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .price-word {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    .hf-labels {
+      display: grid;
+      grid-template-columns: 46px 50px;
+      gap: 6px;
+      text-align: right;
+      font-weight: 700;
+      font-size: 13.5px;
+      line-height: 1.1;
+    }
+    .hf-labels small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    /* Menu Item Rows — Phone-comfortable tap & scan spacing */
+    .menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 4px;
+      border-bottom: 1px dashed rgba(24, 20, 16, 0.22);
+    }
+    .menu-item.is-hidden {
+      display: none;
+    }
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .pcs {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    /* Single price column */
+    .price-single {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-weight: 800;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Two price columns (Half | Full) */
+    .price-hf {
+      display: grid;
+      grid-template-columns: 46px 50px;
+      gap: 6px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    @media (min-width: 440px) {
+      .hf-labels, .price-hf {
+        grid-template-columns: 54px 54px;
+        gap: 8px;
+      }
+      .menu-item { padding: 7px 4px; }
+      .item-name, .price-single, .price-hf { font-size: 16.5px; }
+    }
+    .price-hf .empty {
+      color: rgba(24, 20, 16, 0.35);
+      font-weight: 600;
+    }
+
+    .sub-divider {
+      border: 0;
+      border-top: 2px solid rgba(24, 20, 16, 0.32);
+      margin: 14px 0 10px;
+    }
+
+    /* Parcel & Demo Footer Note */
+    .parcel-strip {
+      margin: 12px 0 4px;
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      background: rgba(24, 20, 16, 0.08);
+      font-weight: 800;
+      font-size: 15px;
+      display: inline-block;
+    }
+
+    .demo-footer {
+      margin: 10px 18px 0;
+      padding: 12px 14px;
+      background: rgba(24, 20, 16, 0.07);
+      border: 1.5px dashed var(--ink);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      color: var(--ink-soft);
+    }
+
+    /* Sticky Bottom Action Bar with iOS/Android safe-area */
+    .actions {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(24, 20, 16, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      gap: 10px;
+      border-top: 2px solid var(--board-bg);
+    }
+
+    .actions a {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .actions a:active { transform: scale(0.97); }
+
+    .call {
+      background: var(--board-bg);
+      color: var(--ink);
+    }
+
+    .wa {
+      background: #1FAA55;
+      color: #fff;
+    }
+
+    /* Replay button inside demo banner */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .replay-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--banner-text);
+      border: 1px solid rgba(233, 202, 118, 0.55);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11.5px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .replay-btn:hover {
+      background: var(--banner-text);
+      color: var(--ink);
+    }
+
+    /* Subtle hover/tap polish on menu rows */
+    .menu-item {
+      transition: background-color 0.16s ease, padding-left 0.16s ease;
+      border-radius: 4px;
+    }
+    @media (hover: hover) {
+      .menu-item:hover {
+        background-color: rgba(24, 20, 16, 0.06);
+        padding-left: 4px;
+      }
+    }
+
+    /* ============================
+       OPENING ANIMATION CURTAIN
+       ============================ */
+    body.intro-active {
+      overflow: hidden;
+    }
+
+    .intro-curtain {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      z-index: 999;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(219, 182, 92, 0.22) 0%, rgba(207, 167, 72, 0.07) 36%, transparent 66%),
+        linear-gradient(180deg, #120F0C 0%, #1B1611 55%, #110E0B 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+      color: var(--banner-text);
+      will-change: transform, opacity;
+      transition: transform 0.72s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.55s ease;
+    }
+
+    .intro-curtain::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(233, 202, 118, 0.22);
+      pointer-events: none;
+    }
+
+    .intro-curtain::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--board-light), transparent);
+      opacity: 0.9;
+    }
+
+    .intro-curtain.is-leaving {
+      transform: translateY(-102%);
+      opacity: 0.96;
+      pointer-events: none;
+    }
+
+    .intro-curtain.is-done {
+      display: none;
+    }
+
+    .intro-stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .intro-crest {
+      width: clamp(180px, 52vw, 220px);
+      height: auto;
+      overflow: visible;
+    }
+
+    .intro-crest .draw-swirl {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: drawStroke 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+
+    .intro-crest .draw-rule {
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      animation: drawStroke 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    .intro-crest .pop-emblem {
+      transform-origin: 110px 22px;
+      opacity: 0;
+      transform: scale(0.5);
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    }
+
+    .intro-title-mask {
+      overflow: hidden;
+      margin-top: -18px;
+    }
+
+    .intro-brand {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
+      font-size: clamp(32px, 8.5vw, 44px);
+      letter-spacing: 3px;
+      margin: 0;
+      background: linear-gradient(110deg, #C79E3D 10%, #FFF2BE 45%, #E9CA76 62%, #B98E2F 90%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transform: translateY(105%);
+      animation:
+        slideUpMask 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards,
+        goldSweep 1.6s ease 0.75s forwards;
+    }
+
+    .intro-sub {
+      margin: 6px 0 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #D7B45A;
+      opacity: 0;
+      animation: trackIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.62s forwards;
+    }
+
+    .intro-divider {
+      width: 170px;
+      height: 1.5px;
+      margin: 14px 0 12px;
+      background: linear-gradient(90deg, transparent, #E9CA76, transparent);
+      transform: scaleX(0);
+      animation: expandRule 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+    }
+
+    .intro-hindi {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-weight: 800;
+      font-size: clamp(19px, 5vw, 24px);
+      color: #F7E8B7;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeLift 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
+    }
+
+    .intro-seal {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1.5px solid #E9CA76;
+      background: rgba(233, 202, 118, 0.1);
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #FFF0BE;
+      opacity: 0;
+      transform: scale(1.24);
+      animation: stampSeal 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.15s forwards;
+    }
+
+    .intro-skip {
+      position: fixed;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      appearance: none;
+      background: rgba(233, 202, 118, 0.12);
+      color: #E9CA76;
+      border: 1px solid rgba(233, 202, 118, 0.42);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 12.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      animation: fadeLift 0.4s ease 0.35s forwards;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .intro-skip:hover {
+      background: #E9CA76;
+      color: var(--ink);
+    }
+
+    /* Staggered board entrance after curtain opens */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.is-revealed .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    body.is-revealed .reveal-delay-1 { transition-delay: 0.06s; }
+    body.is-revealed .reveal-delay-2 { transition-delay: 0.14s; }
+    body.is-revealed .reveal-delay-3 { transition-delay: 0.22s; }
+    body.is-revealed .reveal-delay-4 { transition-delay: 0.30s; }
+    body.is-revealed .reveal-delay-5 { transition-delay: 0.38s; }
+
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes popIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes slideUpMask {
+      to { transform: translateY(0); }
+    }
+    @keyframes goldSweep {
+      0% { background-position: 180% center; }
+      100% { background-position: 0% center; }
+    }
+    @keyframes trackIn {
+      from { opacity: 0; letter-spacing: 6px; }
+      to { opacity: 1; letter-spacing: 2.6px; }
+    }
+    @keyframes expandRule {
+      to { transform: scaleX(1); }
+    }
+    @keyframes fadeLift {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stampSeal {
+      0% { opacity: 0; transform: scale(1.24); }
+      70% { opacity: 1; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-curtain { display: none !important; }
+      .reveal-item { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="intro-active">
+  <!-- Cinematic Brass & Charcoal Opening Curtain -->
+  <div class="intro-curtain" id="introCurtain" role="dialog" aria-label="Desi Dera Welcome Intro">
+    <div class="intro-stage">
+      <svg class="intro-crest" viewBox="0 0 220 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="pop-emblem">
+          <path d="M110 10 C102 10, 97 16, 97 24 C97 31, 102 37, 110 37 C118 37, 123 31, 123 24 C123 16, 118 10, 110 10Z" fill="#E9CA76"/>
+          <path d="M106 15 V31 M114 15 V31 M103 15 V22 H109 M114 15 C117 15, 117 22, 114 22" stroke="#181410" stroke-width="1.9" stroke-linecap="round"/>
+        </g>
+        <path class="draw-swirl" d="M94 26 C78 12, 56 18, 46 30 C58 26, 72 28, 86 36" stroke="#E9CA76" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="draw-swirl" d="M126 26 C142 12, 164 18, 174 30 C162 26, 148 28, 134 36" stroke="#E9CA76" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="draw-swirl" d="M40 34 C30 34, 24 26, 30 20 C36 16, 44 22, 40 28" stroke="#E9CA76" stroke-width="2.1" stroke-linecap="round"/>
+        <path class="draw-swirl" d="M180 34 C190 34, 196 26, 190 20 C184 16, 176 22, 180 28" stroke="#E9CA76" stroke-width="2.1" stroke-linecap="round"/>
+        <line class="draw-rule" x1="22" y1="45" x2="198" y2="45" stroke="#E9CA76" stroke-width="1.8"/>
+      </svg>
+
+      <div class="intro-title-mask">
+        <h2 class="intro-brand">DESI DERA</h2>
+      </div>
+      <p class="intro-sub">IT'S TRUCKING FOOD</p>
+      <div class="intro-divider"></div>
+      <p class="intro-hindi">चुक ना जाना • देसी डेरा का खाना</p>
+      <div class="intro-seal">
+        <span class="nv-icon" aria-hidden="true"></span>
+        <span>Nonveg Menu</span>
+      </div>
+    </div>
+    <button class="intro-skip" id="skipIntroBtn" type="button">Skip Intro →</button>
+  </div>
+
+  <div class="board">
+    <div class="demo-banner">
+      <span><strong>Desi Dera Non-Veg Menu Draft Style</strong></span>
+      <button class="replay-btn" id="replayIntroBtn" type="button">↻ Replay Intro</button>
+    </div>
+
+    <header class="board-header reveal-item reveal-delay-1">
+      <div class="brand-row">
+        <!-- Desi Dera Vintage Crest Logo -->
+        <div class="crest" aria-label="Desi Dera - It's Trucking Food">
+          <svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top flourishes & cutlery emblem -->
+            <path d="M110 8 C102 8, 97 14, 97 22 C97 29, 102 35, 110 35 C118 35, 123 29, 123 22 C123 14, 118 8, 110 8Z" fill="#181410"/>
+            <path d="M106 13 V29 M114 13 V29 M103 13 V20 H109 M114 13 C117 13, 117 20, 114 20" stroke="#CFA748" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M94 24 C78 10, 56 16, 46 28 C58 24, 72 26, 86 34" stroke="#181410" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M126 24 C142 10, 164 16, 174 28 C162 24, 148 26, 134 34" stroke="#181410" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M40 32 C30 32, 24 24, 30 18 C36 14, 44 20, 40 26" stroke="#181410" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M180 32 C190 32, 196 24, 190 18 C184 14, 176 20, 180 26" stroke="#181410" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Main Crest Box -->
+            <line x1="22" y1="40" x2="198" y2="40" stroke="#181410" stroke-width="2"/>
+            <text x="110" y="67" text-anchor="middle" fill="#181410" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="27" letter-spacing="1.5">DESI DERA</text>
+            <line x1="22" y1="75" x2="198" y2="75" stroke="#181410" stroke-width="2"/>
+            <!-- Bottom flourishes -->
+            <path d="M94 82 C78 96, 56 90, 46 78 C58 82, 72 80, 86 76" stroke="#181410" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M126 82 C142 96, 164 90, 174 78 C162 82, 148 80, 134 76" stroke="#181410" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="110" cy="84" r="3.5" fill="#181410"/>
+            <!-- Curved Subtext -->
+            <text x="110" y="108" text-anchor="middle" fill="#181410" font-family="'Oswald', sans-serif" font-weight="700" font-size="13" letter-spacing="1.6">IT'S TRUCKING FOOD</text>
+          </svg>
+        </div>
+
+        <div class="header-right">
+          <p class="hindi-tagline">
+            <span>चुक ना जाना</span>
+            देसी डेरा का खाना
+          </p>
+          <div class="menu-title-wrap">
+            <span class="nonveg-pill"><span class="nv-icon" aria-hidden="true"></span>Non-Veg Special</span>
+            <h1 class="main-title">NONVEG MENU</h1>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="sticky-bar reveal-item reveal-delay-2">
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input class="search-input" id="menuSearch" type="search" inputmode="search" placeholder="Search dish... (e.g. Butter Chicken, Fish, Biryani)" aria-label="Search menu items">
+          <button class="search-clear" id="searchClear" type="button" aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+      <nav class="quick-nav" aria-label="Menu Categories">
+        <a class="is-active" href="#starters-chicken" data-target="starters-chicken">Starters</a>
+        <a href="#starters-seafood" data-target="starters-seafood">Fish &amp; Prawns</a>
+        <a href="#nonveg-chinese" data-target="nonveg-chinese">Chinese</a>
+        <a href="#main-chicken" data-target="main-chicken">Main Course</a>
+        <a href="#mutton" data-target="mutton">Mutton</a>
+        <a href="#egg" data-target="egg">Egg</a>
+        <a href="#biryani" data-target="biryani">Biryani</a>
+      </nav>
+    </div>
+
+    <div class="no-results" id="noResults">Koi dish nahi mili — try "Chicken", "Fish", "Mutton" ya "Biryani".</div>
+
+    <main class="columns">
+      <!-- LEFT COLUMN -->
+      <div class="col col-left reveal-item reveal-delay-3">
+        <!-- NONVEG STARTERS: CHICKEN -->
+        <section class="section-block" id="starters-chicken">
+          <div class="cat-header-row">
+            <div class="banner-stack">
+              <div class="banner-box">NONVEG STARTERS</div>
+              <div class="banner-box sub">CHICKEN</div>
+            </div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+              <div class="hf-labels">
+                <span>Half</span>
+                <span>Full</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Tikka</span></span>
+              <span class="price-hf"><span class="empty">—</span><span>₹280</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Pudina Tikka</span></span>
+              <span class="price-hf"><span class="empty">—</span><span>₹280</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Lehsuni Tikka</span></span>
+              <span class="price-hf"><span class="empty">—</span><span>₹300</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Malai Tikka</span></span>
+              <span class="price-hf"><span class="empty">—</span><span>₹320</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Fry <span class="pcs">(8 pcs)</span></span></span>
+              <span class="price-hf"><span class="empty">—</span><span>₹250</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Tandoori Chicken</span></span>
+              <span class="price-hf"><span>₹220</span><span>₹420</span></span>
+            </li>
+          </ul>
+        </section>
+
+        <hr class="sub-divider">
+
+        <!-- NONVEG STARTERS: FISH & PRAWNS -->
+        <section class="section-block" id="starters-seafood">
+          <div class="cat-header-row">
+            <div class="banner-box sub">FISH &amp; PRAWNS</div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Fish Tikka</span></span>
+              <span class="price-single">₹290 <span class="pcs">(8 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Fish Fry</span></span>
+              <span class="price-single">₹250 <span class="pcs">(8 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Fish Finger</span></span>
+              <span class="price-single">₹250 <span class="pcs">(8 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Fish Pudina Tikka</span></span>
+              <span class="price-single">₹290 <span class="pcs">(8 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Amritsari Fish Fry</span></span>
+              <span class="price-single">₹250 <span class="pcs">(8 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Butter Garlic Prawns</span></span>
+              <span class="price-single">₹450 <span class="pcs">(8 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Prawn Chilli</span></span>
+              <span class="price-single">₹450 <span class="pcs">(8 pcs)</span></span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- NONVEG CHINESE -->
+        <section class="section-block" id="nonveg-chinese">
+          <div class="cat-header-row">
+            <div class="banner-box">NONVEG CHINESE</div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Lollipop</span></span>
+              <span class="price-single">₹280 <span class="pcs">(4 pcs)</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chilli Chicken</span></span>
+              <span class="price-single">₹250</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Kali Mirch</span></span>
+              <span class="price-single">₹250</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Manchurian</span></span>
+              <span class="price-single">₹240</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Crispy Chicken</span></span>
+              <span class="price-single">₹250</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Noodles</span></span>
+              <span class="price-single">₹180</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Lemon Chicken</span></span>
+              <span class="price-single">₹230</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Fish Chilli</span></span>
+              <span class="price-single">₹250</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Egg Chilli</span></span>
+              <span class="price-single">₹220</span>
+            </li>
+          </ul>
+
+          <div class="parcel-strip">₹10 Parcel Charges Applicable</div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col col-right reveal-item reveal-delay-4">
+        <!-- NONVEG MAIN COURSE: CHICKEN -->
+        <section class="section-block" id="main-chicken">
+          <div class="cat-header-row">
+            <div class="banner-stack">
+              <div class="banner-box">NONVEG MAIN COURSE</div>
+              <div class="banner-box sub">CHICKEN</div>
+            </div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+              <div class="hf-labels">
+                <span>Half<small>(6 pcs)</small></span>
+                <span>Full<small>(12 pcs)</small></span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Curry</span></span>
+              <span class="price-hf"><span>₹350</span><span>₹600</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Masala</span></span>
+              <span class="price-hf"><span>₹360</span><span>₹600</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Rogan Josh</span></span>
+              <span class="price-hf"><span>₹370</span><span>₹620</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Kolhapuri</span></span>
+              <span class="price-hf"><span>₹380</span><span>₹640</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Nazakat</span></span>
+              <span class="price-hf"><span>₹450</span><span>₹750</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Kalmi</span></span>
+              <span class="price-hf"><span>₹450</span><span>₹750</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Handi Chicken</span></span>
+              <span class="price-hf"><span>₹360</span><span>₹600</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Kadhai Chicken</span></span>
+              <span class="price-hf"><span>₹380</span><span>₹640</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Butter Chicken</span></span>
+              <span class="price-hf"><span>₹450</span><span>₹750</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Bhuna Chicken</span></span>
+              <span class="price-hf"><span>₹380</span><span>₹730</span></span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- MUTTON -->
+        <section class="section-block" id="mutton">
+          <div class="cat-header-row">
+            <div class="banner-box">MUTTON</div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+              <div class="hf-labels">
+                <span>Half<small>(4 pcs)</small></span>
+                <span>Full<small>(8 pcs)</small></span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Mutton Curry</span></span>
+              <span class="price-hf"><span>₹450</span><span>₹800</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Mutton Rogan Josh</span></span>
+              <span class="price-hf"><span>₹450</span><span>₹820</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Mutton Masala</span></span>
+              <span class="price-hf"><span>₹470</span><span>₹820</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Mutton Handi</span></span>
+              <span class="price-hf"><span>₹470</span><span>₹820</span></span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Mutton Bhuna</span></span>
+              <span class="price-hf"><span>₹470</span><span>₹820</span></span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- EGG -->
+        <section class="section-block" id="egg">
+          <div class="cat-header-row">
+            <div class="banner-box">EGG</div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Egg Curry</span></span>
+              <span class="price-single">₹160</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Egg Masala</span></span>
+              <span class="price-single">₹170</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- BIRYANI -->
+        <section class="section-block" id="biryani">
+          <div class="cat-header-row">
+            <div class="banner-box">BIRYANI</div>
+            <div class="price-head">
+              <div class="price-word">Price</div>
+            </div>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Egg Biryani</span></span>
+              <span class="price-single">₹180</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Mutton Biryani</span></span>
+              <span class="price-single">₹450</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Biryani</span></span>
+              <span class="price-single">₹250</span>
+            </li>
+            <li class="menu-item">
+              <span class="item-name-wrap"><span class="nv-icon"></span><span class="item-name">Chicken Garlic Pulav</span></span>
+              <span class="price-single">₹280</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <div class="demo-footer">
+      *Demo draft menu — final prices restaurant confirmation ke baad update honge.<br>
+      Menu powered by QR Menu • Price change ho to reprint nahi, bas instant update.
+    </div>
+  </div>
+
+  <div class="actions reveal-item reveal-delay-5">
+    <a class="call" href="tel:+918269021764">📞 Call</a>
+    <a class="wa" href="https://wa.me/918269021764?text=Namaste%20Desi%20Dera!%20Mujhe%20Non-Veg%20menu%20se%20order%20karna%20hai.">WhatsApp Order</a>
+  </div>
+
+  <script>
+    (function () {
+      const curtain = document.getElementById('introCurtain');
+      const skipBtn = document.getElementById('skipIntroBtn');
+      const replayBtn = document.getElementById('replayIntroBtn');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let autoTimer = null;
+      let hideTimer = null;
+
+      function revealMenu() {
+        if (!curtain || curtain.classList.contains('is-leaving')) return;
+        clearTimeout(autoTimer);
+        curtain.classList.add('is-leaving');
+        document.body.classList.remove('intro-active');
+        document.body.classList.add('is-revealed');
+        hideTimer = setTimeout(() => {
+          curtain.classList.add('is-done');
+        }, 720);
+      }
+
+      function startIntro() {
+        clearTimeout(autoTimer);
+        clearTimeout(hideTimer);
+        if (prefersReduced) {
+          document.body.classList.remove('intro-active');
+          document.body.classList.add('is-revealed');
+          return;
+        }
+        document.body.classList.remove('is-revealed');
+        document.body.classList.add('intro-active');
+        curtain.classList.remove('is-done', 'is-leaving');
+        const stage = curtain.querySelector('.intro-stage');
+        const clone = stage.cloneNode(true);
+        stage.parentNode.replaceChild(clone, stage);
+        autoTimer = setTimeout(revealMenu, 1750);
+      }
+
+      if (skipBtn) skipBtn.addEventListener('click', revealMenu);
+      if (replayBtn) replayBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        startIntro();
+      });
+
+      startIntro();
+
+      // Mobile live search filter
+      const searchInput = document.getElementById('menuSearch');
+      const searchClear = document.getElementById('searchClear');
+      const noResults = document.getElementById('noResults');
+      const sections = Array.from(document.querySelectorAll('.section-block'));
+      const subDividers = Array.from(document.querySelectorAll('.sub-divider'));
+
+      function filterMenu() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        searchClear.classList.toggle('is-visible', q.length > 0);
+        let totalVisible = 0;
+
+        sections.forEach((sec) => {
+          const items = Array.from(sec.querySelectorAll('.menu-item'));
+          let secMatches = 0;
+          items.forEach((item) => {
+            const text = item.textContent.toLowerCase();
+            const match = !q || text.includes(q);
+            item.classList.toggle('is-hidden', !match);
+            if (match) secMatches++;
+          });
+          sec.classList.toggle('is-hidden', secMatches === 0);
+          totalVisible += secMatches;
+        });
+
+        subDividers.forEach((d) => {
+          d.style.display = q ? 'none' : '';
+        });
+        noResults.classList.toggle('is-visible', totalVisible === 0);
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', filterMenu);
+        searchClear.addEventListener('click', () => {
+          searchInput.value = '';
+          filterMenu();
+          searchInput.focus();
+        });
+      }
+
+      // Scroll-spy for phone category pills (scrolls only the horizontal nav strip)
+      const quickNav = document.querySelector('.quick-nav');
+      const navLinks = Array.from(document.querySelectorAll('.quick-nav a'));
+      if ('IntersectionObserver' in window && quickNav && navLinks.length) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              const active = link.dataset.target === id;
+              link.classList.toggle('is-active', active);
+              if (active) {
+                const left = link.offsetLeft - quickNav.clientWidth / 2 + link.clientWidth / 2;
+                quickNav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+              }
+            });
+          });
+        }, { rootMargin: '-120px 0px -65% 0px', threshold: 0.05 });
+
+        sections.forEach((sec) => observer.observe(sec));
+      }
+    })();
+  </script>
+</body>
+</html>
